@@ -1,7 +1,7 @@
 // Live share card as a PNG. /api/card?t=NVDA (1200x630 for X/Telegram/Discord), add &f=fc for 1200x800 (Farcaster 3:2).
 import { ImageResponse } from '@vercel/og';
 import { readFile } from 'node:fs/promises';
-import { getBoard, pickRow, pct, usd, nextOpenLabel } from './_card.js';
+import { getRow, pct, usd, nextOpenLabel } from './_card.js';
 
 const font = f => readFile(new URL(`./_fonts/${f}`, import.meta.url));
 const fontsP = Promise.all([font('bricolage-grotesque-latin-700-normal.woff'), font('ibm-plex-sans-latin-500-normal.woff'), font('ibm-plex-sans-latin-600-normal.woff')]);
@@ -61,8 +61,8 @@ function card(b, r, tall) {
 export default async function handler(req, res) {
   try {
     const q = req.query || {};
-    const [b, [bric, plex5, plex6]] = await Promise.all([getBoard(req), fontsP]);
-    const r = pickRow(b, q.t), tall = q.f === 'fc';
+    const [{ b, r }, [bric, plex5, plex6]] = await Promise.all([getRow(req, q.t), fontsP]);
+    const tall = q.f === 'fc';
     const img = new ImageResponse(card(b, r, tall), {
       width: 1200, height: tall ? 800 : 630,
       fonts: [{ name: 'Bricolage', data: bric, weight: 700 }, { name: 'Plex', data: plex5, weight: 500 }, { name: 'Plex', data: plex6, weight: 600 }],

@@ -59,7 +59,15 @@ async function chainlink() {
 }
 async function aerodrome() {
   // one request per token: DexScreener caps a multi-token query at 30 pairs, which silently drops tickers
-  const all = await Promise.all(STOCKS.map(s => j(`https://api.dexscreener.com/latest/dex/tokens/${s.token}`).catch(() => ({ pairs: [] }))));
+  // DexScreener occasionally answers one token with an error or no pairs: retry that token before giving up on it
+  const fetchPools = async token => {
+    for (let a = 0; a < 3; a++) {
+      try { const r = await j(`https://api.dexscreener.com/latest/dex/tokens/${token}`); if (r.pairs?.length) return r; } catch { /* retry */ }
+      await new Promise(ok => setTimeout(ok, 400 * (a + 1)));
+    }
+    return { pairs: [] };
+  };
+  const all = await Promise.all(STOCKS.map(s => fetchPools(s.token)));
   const out = {};
   for (const [i, s] of STOCKS.entries()) {
     const pools = (all[i].pairs || []).filter(p => p.baseToken.address.toLowerCase() === s.token.toLowerCase() && p.chainId === 'base');

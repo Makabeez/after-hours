@@ -16,6 +16,13 @@ export async function getBoard(req) {
   return board();
 }
 
+// Board plus the requested row; if that row has no Base price, fetch fresh once (link previews get cached for days).
+export async function getRow(req, t) {
+  let b = await getBoard(req), r = pickRow(b, t);
+  if (r.gap == null) { try { const fresh = await board(); const fr = pickRow(fresh, t); if (fr.gap != null) { b = fresh; r = fr; } } catch { /* keep what we have */ } }
+  return { b, r };
+}
+
 export function pickRow(b, t) {
   const rows = b.rows.filter(r => r.gap != null);
   const want = String(t || '').toUpperCase();
