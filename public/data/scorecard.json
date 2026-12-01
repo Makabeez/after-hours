@@ -13,14 +13,21 @@
       "meanError": 1.27,
       "naiveError": 1.37,
       "direction": "6/8"
+    },
+    {
+      "date": "2026-12-01",
+      "n": 10,
+      "meanError": 1.12,
+      "naiveError": 1.15,
+      "direction": "5/7"
     }
   ],
   "total": {
-    "opens": 2,
-    "observations": 20,
-    "meanError": 1.43,
-    "naiveError": 1.48,
-    "direction": "10/14"
+    "opens": 3,
+    "observations": 30,
+    "meanError": 1.33,
+    "naiveError": 1.37,
+    "direction": "15/21"
   },
-  "updatedAt": 1796052652253
+  "updatedAt": 1796139053813
 }
