@@ -26,7 +26,12 @@ Yes, mostly. Over 12 weekends since launch, the weekend move on Hyperliquid pred
 
 ## Live track record
 
-Every weekday the board is saved a few minutes before the US open and scored one hour after by `scripts/scorecard-daemon.mjs`, running under PM2 on an always-on machine. (GitHub's scheduler was tried first and started jobs 9-11 hours late, so it is now a manual fallback only.) Results are committed to [`public/data/`](public/data/) and shown on the site, so the track record is public and can't be edited after the fact without leaving a commit.
+Every trading day the board is saved twice by `scripts/scorecard-daemon.mjs`, which runs under PM2 on an always-on machine, and both snapshots are scored one hour after the open against the Base price:
+
+- **Overnight board, 3:45am New York time.** Chainlink's stock feeds also update in pre-market (from 4am), so this is the last moment the reference price is still the previous evening's. This snapshot measures the gap the board is built for.
+- **Pre-open board, 9:15am.** Kept from the first week. By then pre-market has usually moved Chainlink as well, so the remaining gap is small and the score sits close to "assume nothing moved". Lesson learned from the first live week: the blind window is the night and the weekend, not the last minutes before the bell.
+
+Results are committed to [`public/data/`](public/data/) as they happen and shown on the site, so the record can't be edited after the fact without leaving a commit. (GitHub's scheduler was tried first and started jobs 9-11 hours late; it is now a manual fallback only.)
 
 ## Share a gap
 

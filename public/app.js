@@ -235,10 +235,15 @@ fetch('/api/geo').then(r => r.json()).then(g => {
 async function loadRecord() {
   try {
     const r = await fetch('/data/scorecard.json', { cache: 'no-store' }); if (!r.ok) return;
-    const card = await r.json(), t = card.total; if (!t) return;
-    $('#record-text').innerHTML = `Across <b>${t.opens} US open${t.opens > 1 ? 's' : ''}</b> so far, the overnight gap missed the price one hour after the open by <b>${t.meanError.toFixed(2)} points</b> on average, against ${t.naiveError.toFixed(2)} for assuming nothing moved. Direction right on ${t.direction} moves of 0.5% or more.`;
-    $('#record-days').innerHTML = card.days.slice(-7).reverse().map(d =>
-      `<li><span>${new Date(d.date + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span>off by ${d.meanError.toFixed(2)} pts vs ${d.naiveError.toFixed(2)} naive</span><span>direction ${d.direction}</span></li>`).join('');
+    const card = await r.json(), t = card.total, o = card.overnight?.total; if (!t) return;
+    const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    const line = x => `the gap missed the price one hour after the open by <b>${x.meanError.toFixed(2)} points</b> on average, against ${x.naiveError.toFixed(2)} for assuming nothing moved, over <b>${x.opens} open${x.opens > 1 ? 's' : ''}</b>. Direction right on ${x.direction} moves of 0.5% or more.`;
+    $('#record-text').innerHTML = (o ? `<b>Overnight board</b>, saved at 3:45am New York time while Chainlink is still frozen: ${line(o)}<br><br>` : '')
+      + `<b>Pre-open board</b>, saved at 9:15am: ${line(t)} By then pre-market trading has usually moved Chainlink too, so this gap is small.`;
+    const rows = [...(card.overnight?.days || []).map(d => ({ ...d, k: 'overnight' })), ...card.days.map(d => ({ ...d, k: 'pre-open' }))]
+      .sort((a, z) => z.date.localeCompare(a.date) || a.k.localeCompare(z.k)).slice(0, 8);
+    $('#record-days').innerHTML = rows.map(d =>
+      `<li><span>${day(d.date)}, ${d.k}</span><span>off by ${d.meanError.toFixed(2)} pts vs ${d.naiveError.toFixed(2)} naive</span><span>direction ${d.direction}</span></li>`).join('');
   } catch { /* keep the default explanation */ }
 }
 initMiniApp(); load(); loadRecord(); loadTraction(); setInterval(load, 30e3); setInterval(tickClock, 30e3);
