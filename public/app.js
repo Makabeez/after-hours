@@ -107,13 +107,18 @@ async function connect() {
   return a;
 }
 const pad = (h, n = 64) => h.replace(/^0x/, '').padStart(n, '0');
-async function call(to, data) { return rpc('eth_call', [{ to, data }, 'latest']); }
+// read-only calls go to Base's public RPC: quotes work without a wallet, and never hit a wallet left on another chain
+async function readRpc(method, params) {
+  const r = await fetch('https://mainnet.base.org', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json(); if (j.error) throw new Error(j.error.message || 'Base RPC error'); return j.result;
+}
+async function call(to, data) { return readRpc('eth_call', [{ to, data }, 'latest']); }
 async function decimals(token) { return parseInt(await call(token, '0x313ce567'), 16); }
 async function allowance(token, owner, spender) { return BigInt(await call(token, '0xdd62ed3e' + pad(owner) + pad(spender))); }
 function toUnits(v, d) { const [i, f = ''] = String(v).trim().split('.'); return BigInt(i || '0') * 10n ** BigInt(d) + BigInt((f + '0'.repeat(d)).slice(0, d) || '0'); }
 function fromUnits(x, d) { const s = x.toString().padStart(d + 1, '0'); return Number(s.slice(0, -d) + '.' + s.slice(-d)); }
 async function waitReceipt(hash) {
-  for (let i = 0; i < 60; i++) { const r = await rpc('eth_getTransactionReceipt', [hash]); if (r) return r; await new Promise(s => setTimeout(s, 1500)); }
+  for (let i = 0; i < 60; i++) { const r = await readRpc('eth_getTransactionReceipt', [hash]).catch(() => null); if (r) return r; await new Promise(s => setTimeout(s, 1500)); }
   throw new Error('Timed out waiting for confirmation');
 }
 
@@ -222,7 +227,7 @@ $('#eligible').addEventListener('change', updateGo);
 $('#go').addEventListener('click', async () => {
   const btn = $('#go'); btn.disabled = true; alertMsg('');
   try {
-    if (!state.account) await connect();
+    // quote first with no wallet needed; the wallet is only asked for when the person actually swaps (execute connects)
     if (!state.quote) await getQuote(); else await execute();
   } catch (e) { alertMsg(e?.shortMessage || e?.message || 'Something went wrong.', true); }
   finally { updateGo(); }
