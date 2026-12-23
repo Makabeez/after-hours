@@ -118,16 +118,23 @@
       "meanError": 0.77,
       "naiveError": 0.92,
       "direction": "5/8"
+    },
+    {
+      "date": "2026-12-23",
+      "n": 10,
+      "meanError": 1.12,
+      "naiveError": 1.19,
+      "direction": "4/8"
     }
   ],
   "total": {
-    "opens": 17,
-    "observations": 170,
-    "meanError": 1.38,
-    "naiveError": 1.41,
-    "direction": "81/130"
+    "opens": 18,
+    "observations": 180,
+    "meanError": 1.36,
+    "naiveError": 1.4,
+    "direction": "85/138"
   },
-  "updatedAt": 1797953460595,
+  "updatedAt": 1798039854213,
   "overnight": {
     "days": [
       {
@@ -227,14 +234,21 @@
         "meanError": 0.89,
         "naiveError": 0.99,
         "direction": "4/8"
+      },
+      {
+        "date": "2026-12-23",
+        "n": 10,
+        "meanError": 1.45,
+        "naiveError": 1.55,
+        "direction": "6/8"
       }
     ],
     "total": {
-      "opens": 14,
-      "observations": 140,
-      "meanError": 1.86,
-      "naiveError": 1.95,
-      "direction": "79/117"
+      "opens": 15,
+      "observations": 150,
+      "meanError": 1.84,
+      "naiveError": 1.92,
+      "direction": "85/125"
     }
   }
 }
